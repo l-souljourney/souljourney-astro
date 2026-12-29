@@ -1,0 +1,155 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Layout from '@/layouts/Layout/Layout.astro';
+import { getLangFromUrl, useTranslations } from '@/i18n/utils';
+import {
+	getPublishedRadarEntries,
+	getRadarPackTypeLabel,
+	getRadarTimeBasisLabel,
+} from '@/utils/radarPublishSet';
+
+export async function getStaticPaths() {
+	const allEntries = await getCollection('radar');
+	const entries = getPublishedRadarEntries(allEntries);
+	return entries.map((entry) => ({
+		params: { slug: entry.data.slug },
+		props: entry,
+	}));
+}
+
+type Props = CollectionEntry<'radar'>;
+const entry = Astro.props;
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const { Content, headings } = await render(entry);
+const { data } = entry;
+---
+
+<Layout
+	title={data.title}
+	description={data.summary}
+	hideAside
+	zhOnly
+	rssHref="/radar/rss.xml"
+	rssTitle={t('radar.rss')}
+	activeNav="radar"
+	headings={headings}
+	tocDepths={[2, 3]}
+	pageType="article"
+>
+	<section class="w-full h-max pb-[4rem] flex flex-col gap-4">
+		<div data-pagefind-ignore class="flex flex-wrap items-center gap-3 text-sm">
+			<a
+				href="/radar"
+				class="inline-flex items-center px-3 py-1.5 rounded-lg border border-border text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+			>
+				{t('radar.back')}
+			</a>
+			<a
+				href="/radar/rss.xml"
+				class="text-primary hover:text-primary/80 transition-colors"
+			>
+				{t('radar.rssSubscribe')}
+			</a>
+		</div>
+
+		<article class="w-full bg-white dark:bg-[#252525] rounded-2xl shadow-sm overflow-hidden">
+			<div data-pagefind-body>
+				<header class="p-8 pb-4 flex flex-col gap-4">
+					<h1 class="text-2xl md:text-3xl font-bold text-foreground">{data.title}</h1>
+					<p class="text-sm md:text-base leading-[1.8] text-muted-foreground">{data.summary}</p>
+
+					<dl data-pagefind-ignore class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-border p-4 text-sm">
+						<div class="flex flex-wrap items-center gap-2">
+							<dt class="text-muted-foreground">类型</dt>
+							<dd class="font-medium text-foreground">{getRadarPackTypeLabel(data.pack_type)}</dd>
+						</div>
+						<div class="flex flex-wrap items-center gap-2">
+							<dt class="text-muted-foreground">发布日期</dt>
+							<dd class="font-medium text-foreground">
+								<time datetime={data.published_date}>{data.published_date}</time>
+							</dd>
+						</div>
+						{data.updated_date && (
+							<div class="flex flex-wrap items-center gap-2">
+								<dt class="text-muted-foreground">修订日期</dt>
+								<dd class="font-medium text-foreground">
+									<time datetime={data.updated_date}>{data.updated_date}</time>
+								</dd>
+							</div>
+						)}
+						<div class="flex flex-wrap items-center gap-2">
+							<dt class="text-muted-foreground">观测窗口</dt>
+							<dd class="font-medium text-foreground">
+								{data.window.start} → {data.window.end}（{getRadarTimeBasisLabel(data.window.time_basis)} / {data.window.time_basis}）
+							</dd>
+						</div>
+						<div class="flex flex-wrap items-center gap-2">
+							<dt class="text-muted-foreground">主题</dt>
+							<dd class="flex flex-wrap gap-1.5">
+								{data.topics.length > 0 ? data.topics.map((topic) => (
+									<span class="inline-flex items-center rounded-md border border-border px-2 py-0.5 text-xs text-foreground">
+										{topic}
+									</span>
+								)) : <span class="text-muted-foreground">无</span>}
+							</dd>
+						</div>
+						<div class="flex flex-wrap items-center gap-2">
+							<dt class="text-muted-foreground">条目统计</dt>
+							<dd class="font-medium text-foreground">
+								事件组 {data.item_counts.event_groups} · 项目 {data.item_counts.projects} · 产品 {data.item_counts.products}
+							</dd>
+						</div>
+						<div class="flex flex-wrap items-center gap-2">
+							<dt class="text-muted-foreground">Interest Profile 版本</dt>
+							<dd class="font-medium text-foreground">
+								{data.profile_versions.length > 0 ? data.profile_versions.join('、') : '无'}
+							</dd>
+						</div>
+						<div class="flex flex-wrap items-center gap-2">
+							<dt class="text-muted-foreground">Discovery Profile 版本</dt>
+							<dd class="font-medium text-foreground">
+								{data.discovery_profile_versions.length > 0 ? data.discovery_profile_versions.join('、') : '无'}
+							</dd>
+						</div>
+						<div class="flex flex-wrap items-center gap-2 sm:col-span-2">
+							<dt class="text-muted-foreground">研究包标识</dt>
+							<dd class="font-mono text-xs text-foreground">{data.pack_id}</dd>
+						</div>
+					</dl>
+
+					{data.revision_note && (
+						<aside class="rounded-xl border border-amber-400/60 bg-amber-50 dark:bg-amber-950/30 p-4 text-sm" role="note">
+							<strong class="block mb-1 text-amber-800 dark:text-amber-300">重大勘误</strong>
+							<p class="leading-[1.8] text-foreground">{data.revision_note}</p>
+						</aside>
+					)}
+				</header>
+
+				<section
+					class="prose lg:prose-xl prose-zinc dark:prose-invert max-w-none px-8 pb-8"
+				>
+					<Content />
+				</section>
+			</div>
+
+			<footer
+				data-pagefind-ignore
+				class="px-8 py-5 border-t border-border flex flex-wrap items-center gap-4 text-sm"
+			>
+				<a
+					href="/radar"
+					class="inline-flex items-center px-3 py-1.5 rounded-lg border border-border text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+				>
+					{t('radar.back')}
+				</a>
+				<a
+					href="/radar/rss.xml"
+					class="text-primary hover:text-primary/80 transition-colors"
+				>
+					{t('radar.rssSubscribe')}
+				</a>
+			</footer>
+		</article>
+	</section>
+</Layout>

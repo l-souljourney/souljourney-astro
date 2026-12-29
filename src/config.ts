@@ -41,16 +41,17 @@ export default {
   // 博客主题配置
   // Theme config moved to globals.css and tailwind.config.mjs
   // Theme: { ... } removed
-  // 导航栏 - 5个分类 + 昔日 + 关于
+  // 导航栏 - 5个分类 + 雷达（仅中文，zhOnly）+ 归档 + 关于
   Navs: [
     { text: 'nav.investment', link: '/blog/categories/investment', icon: 'Nav_investment', id: 'investment' },
     { text: 'nav.ai_era', link: '/blog/categories/ai-era', icon: 'Nav_ai', id: 'ai-era' },
     { text: 'nav.business', link: '/blog/categories/zhejiang-business', icon: 'Nav_business', id: 'zhejiang-business' },
     { text: 'nav.philosophy', link: '/blog/categories/philosophy', icon: 'Nav_philosophy', id: 'philosophy' },
     { text: 'nav.life', link: '/blog/categories/life', icon: 'Nav_life', id: 'life' },
+    { text: 'nav.radar', link: '/radar', icon: 'Nav_radar', id: 'radar', zhOnly: true },
     { text: 'nav.archives', link: '/blog/archives', icon: 'Nav_archives', id: 'archives' },
     { text: 'nav.about', link: '/about', icon: 'Nav_about', id: 'about' },
-  ] as { text: UIKeys; link: string; icon: string; id: string; target?: string }[],
+  ] as { text: UIKeys; link: string; icon: string; id: string; target?: string; zhOnly?: boolean }[],
   // 侧边栏个人网站
   WebSites: [
     { text: 'GitHub', link: 'https://github.com/l-souljourney/souljourney-astro', icon: 'WebSite_github' },

@@ -3,8 +3,12 @@ import config from "@/config";
 import { Icon } from 'astro-icon/components';
 import { getLangFromUrl, useTranslations } from '@/i18n/utils';
 
+const { rssHref } = Astro.props;
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
+const normalizedPathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isRadarPage = normalizedPathname === '/radar' || normalizedPathname.startsWith('/radar/');
+const resolvedRadarRssHref = rssHref || '/radar/rss.xml';
 
 // 计算版权年份
 const startYear = new Date(config.CreateTime).getFullYear();
@@ -30,19 +34,25 @@ const copyrightYear = config.Footer.copyright.showCurrentYear && startYear !== c
 		<!-- 统一徽章链接 -->
 		<div class="flex flex-wrap items-center justify-center gap-2 max-w-3xl mx-auto">
 			<!-- RSS 徽章 -->
-			{config.Footer.socialLinks.map(link => (
+			{config.Footer.socialLinks.map(link => {
+				const isRssLink = link.title === 'footer.rss';
+				const href = isRadarPage && isRssLink ? resolvedRadarRssHref : link.url;
+				const titleKey = isRadarPage && isRssLink ? 'footer.radarRss' : link.title;
+				const label = isRadarPage && isRssLink ? t('footer.radarRss') : link.label;
+				return (
 				<a 
-					href={link.url} 
+					href={href} 
 					target="_blank" 
-					title={t(link.title as any)}
+					title={t(titleKey as any)}
 					class="inline-flex items-center h-6 bg-muted text-xs rounded-md border border-border hover:bg-accent transition-colors"
 				>
 					<span class="px-1.5 flex items-center h-full bg-secondary text-secondary-foreground">
 						<Icon name={link.icon} class="w-3 h-3" />
 					</span>
-					<span class="px-1.5 flex items-center h-full not-italic text-muted-foreground whitespace-nowrap">{link.label}</span>
+					<span class="px-1.5 flex items-center h-full not-italic text-muted-foreground whitespace-nowrap">{label}</span>
 				</a>
-			))}
+				);
+			})}
 			
 			<!-- 底部徽章 -->
 			{config.Footer.badgeLinks.map(link => (

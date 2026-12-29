@@ -14,7 +14,7 @@
 
 - Astro 6.x + TypeScript + Tailwind CSS，Markdown 中英双语内容站，不是 React SPA。
 - Node >=22.12.0、pnpm >=9；依赖版本以 `package.json` 和锁文件为准。
-- 内容：`src/content/blog/`；schema：`src/content.config.ts`；公开集合：`src/utils/publishSet.ts`。
+- 内容：`src/content/blog/`；schema：`src/content.config.ts`；公开集合：`src/utils/publishSet.ts`。`/radar` 中文单语独立公开集合：`src/content/radar/`、`src/utils/radarPublishSet.ts`。
 - 页面与布局：`src/pages/`、`src/layouts/`；交互：`src/scripts/`；国际化：`src/i18n/`。
 - 配置：`astro.config.mjs`、`tailwind.config.mjs`、`src/config.ts`。`.mjs` 保持 ESM，不混用裸 `require()`。
 - 改 Astro/客户端交互时按需读 `docs/engineering/astro.md`；改内容、路由、SEO 或发布时读 `docs/engineering/publishing.md` 与其中的现行契约入口；改部署链路、EdgeOne Makers 项目配置或排查构建失败时读 `docs/engineering/makers.md`。
@@ -22,6 +22,7 @@
 ## 不可回退的合同
 
 - 公开输出复用 `publishSet`，不在页面另写公开条件。完整 zh/en 镜像对才能进入公开集合；单语稿允许入库但不公开。
+- `/radar` 是中文单语独立公开频道例外：只消费 `soul-radar` S1 公开出版稿（`status: human_reviewed`）并经 `src/utils/radarPublishSet.ts` 公开，不进入博客 `publishSet` 双语统计，不生成 `/en/radar` 或英文镜像，也不污染首页博客流与 `/rss.xml`、`/en/rss.xml`。此例外不弱化 `/blog` 中英双语硬合同。
 - 保持 `lang::source_id::slug` 内容 ID、镜像配对及冲突检查；不得恢复双语内容相互覆盖。
 - 中英文 canonical 指向自身，hreflang 只指向真实镜像；文章语言切换不得错误回退首页。
 - 新增发布字段必须核对 Obsidian payload、wxengine frontmatter 生成与 Astro 消费，不能假定上游透传。

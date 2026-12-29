@@ -11,6 +11,26 @@ export type ReleaseContentEntry = {
 
 export type ReleaseCommitSource = 'env' | 'git' | 'unknown';
 
+export type ReleaseRadarEntry = {
+  pack_id: string;
+  slug: string;
+  published_date: string;
+  updated_date?: string;
+  digest?: number | string;
+};
+
+export type ReleaseRadarManifest = {
+  content_digest: string;
+  content_entries: number;
+  packs: Array<{
+    pack_id: string;
+    slug: string;
+    published_date: string;
+    updated_date?: string;
+    digest: string;
+  }>;
+};
+
 export type ReleaseManifest = {
   schema: number;
   source: string;
@@ -19,6 +39,7 @@ export type ReleaseManifest = {
   built_at: string;
   content_digest: string;
   content_entries: number;
+  radar?: ReleaseRadarManifest;
 };
 
 const sha256 = (input: string) => `sha256:${createHash('sha256').update(input).digest('hex')}`;
@@ -35,6 +56,45 @@ export const computeContentDigest = (entries: ReleaseContentEntry[]) =>
       .sort()
       .join('\n')
   );
+
+const compareRadarPackId = (left: ReleaseRadarEntry, right: ReleaseRadarEntry) => {
+  if (left.pack_id !== right.pack_id) return left.pack_id < right.pack_id ? -1 : 1;
+  if (left.slug !== right.slug) return left.slug < right.slug ? -1 : 1;
+  return 0;
+};
+
+const normalizeRadarPack = (entry: ReleaseRadarEntry) => ({
+  pack_id: entry.pack_id,
+  slug: entry.slug,
+  published_date: entry.published_date,
+  ...(entry.updated_date !== undefined ? { updated_date: entry.updated_date } : {}),
+  digest: entry.digest === undefined || entry.digest === null ? '' : String(entry.digest),
+});
+
+/**
+ * Radar 独立内容摘要：按 pack_id 排序后只覆盖公开身份字段，与博客 content_digest 解耦。
+ */
+export const computeRadarContentDigest = (entries: ReleaseRadarEntry[]) =>
+  sha256(
+    entries
+      .map((entry) =>
+        JSON.stringify([
+          entry.pack_id,
+          entry.slug,
+          entry.published_date,
+          entry.updated_date ?? null,
+          entry.digest === undefined || entry.digest === null ? '' : String(entry.digest),
+        ])
+      )
+      .sort()
+      .join('\n')
+  );
+
+export const buildRadarReleaseSummary = (entries: ReleaseRadarEntry[]): ReleaseRadarManifest => ({
+  content_digest: computeRadarContentDigest(entries),
+  content_entries: entries.length,
+  packs: [...entries].sort(compareRadarPackId).map(normalizeRadarPack),
+});
 
 /**
  * 解析构建提交。构建环境不保证有 CI 变量或 git 元数据，
@@ -71,16 +131,18 @@ export const buildReleaseManifest = ({
   builtAt = new Date().toISOString(),
   env = process.env,
   cwd = process.cwd(),
+  radarEntries,
 }: {
   source: string;
   entries: ReleaseContentEntry[];
   builtAt?: string;
   env?: Record<string, string | undefined>;
   cwd?: string;
+  radarEntries?: ReleaseRadarEntry[];
 }): ReleaseManifest => {
   const { commit, commitSource } = resolveCommit(env, cwd);
 
-  return {
+  const manifest: ReleaseManifest = {
     schema: RELEASE_MANIFEST_SCHEMA,
     source,
     commit,
@@ -89,4 +151,10 @@ export const buildReleaseManifest = ({
     content_digest: computeContentDigest(entries),
     content_entries: entries.length,
   };
+
+  if (radarEntries !== undefined) {
+    manifest.radar = buildRadarReleaseSummary(radarEntries);
+  }
+
+  return manifest;
 };

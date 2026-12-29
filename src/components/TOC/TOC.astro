@@ -7,19 +7,19 @@ type TocHeading = {
 	text: string;
 };
 
-const { headings = [] } = Astro.props as { headings?: TocHeading[] };
+const { headings = [], depths = [3] } = Astro.props as { headings?: TocHeading[]; depths?: number[] };
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 
 
-// 只获取 h3 级别的标题
-const toc = headings.filter((heading) => heading.depth === 3);
+// 默认只获取 h3 级别的标题；/radar 详情页可传入 [2, 3]。
+const toc = headings.filter((heading) => depths.includes(heading.depth));
 ---
 
 
 {
   toc.length > 0 && (
-    <aside class="toc sticky top-[calc(66px+0.68rem)] z-10 flex-shrink-0 w-[19rem] h-fit p-5 flex flex-col gap-3 rounded-2xl bg-white shadow-sm overflow-visible transition-[top] duration-300 max-xl:hidden dark:bg-[#252525]">
+    <aside class="toc sticky top-[calc(66px+0.68rem)] z-10 flex-shrink-0 w-[19rem] h-fit max-h-[calc(100vh-5.5rem)] overflow-y-auto p-5 flex flex-col gap-3 rounded-2xl bg-white shadow-sm transition-[top] duration-300 max-xl:hidden dark:bg-[#252525]">
       <h3 class="w-full text-[0.68rem] font-normal text-primary/56 m-0">{t('aside.toc')}</h3>
       <nav class="h-auto overflow-visible">
         <ul class="list-none p-0 m-0">

@@ -63,11 +63,30 @@ export const ui = {
         'nav.business': '浙商',
         'nav.philosophy': '天问',
         'nav.life': '活着',
+        'nav.radar': '雷达',
+
+        // Radar
+        'home.radar': '雷达',
+        'radar.title': '雷达',
+        'radar.description': '独立情报档案：按固定观测窗整理的人工审核公开条目，不混入博客文章与博客 RSS。',
+        'radar.rss': '雷达 RSS',
+        'radar.rssSubscribe': '订阅雷达 RSS',
+        'radar.searchPlaceholder': '搜索雷达公开条目',
+        'radar.searchDefault': '输入关键词搜索公开雷达条目',
+        'radar.empty.title': '雷达暂无公开条目',
+        'radar.empty.desc': '经过人工审核的公开条目发布后会出现在这里。',
+        'radar.back': '返回雷达列表',
+        'radar.filter.all': '全部',
+        'radar.filter.reset': '重置筛选',
+        'radar.filter.topics': '主题',
+        'radar.filter.types': '类型',
+        'radar.filter.resultCount': '条公开条目',
 
         // Footer
         'footer.icp': 'ICP备案',
         'footer.sitemap': '网站地图',
         'footer.rss': 'RSS 订阅',
+        'footer.radarRss': '雷达 RSS',
         'footer.running': '网站运行',
         'footer.badge.astro': 'Astro',
 
@@ -139,11 +158,30 @@ export const ui = {
         'nav.business': 'Business',
         'nav.philosophy': 'Philosophy',
         'nav.life': 'Life',
+        'nav.radar': 'Radar',
+
+        // Radar
+        'home.radar': 'Radar',
+        'radar.title': 'Radar',
+        'radar.description': 'Independent intelligence archive: human-reviewed public entries grouped by fixed observation windows, kept apart from blog posts and the blog RSS feed.',
+        'radar.rss': 'Radar RSS',
+        'radar.rssSubscribe': 'Subscribe to Radar RSS',
+        'radar.searchPlaceholder': 'Search radar entries',
+        'radar.searchDefault': 'Search published radar entries',
+        'radar.empty.title': 'No published radar entries yet',
+        'radar.empty.desc': 'Human-reviewed public entries will appear here once published.',
+        'radar.back': 'Back to Radar',
+        'radar.filter.all': 'All',
+        'radar.filter.reset': 'Reset filters',
+        'radar.filter.topics': 'Topics',
+        'radar.filter.types': 'Types',
+        'radar.filter.resultCount': 'published entries',
 
         // Footer
         'footer.icp': 'ICP',
         'footer.sitemap': 'Sitemap',
         'footer.rss': 'RSS Feed',
+        'footer.radarRss': 'Radar RSS',
         'footer.running': 'Running Time',
         'footer.badge.astro': 'Astro',
 

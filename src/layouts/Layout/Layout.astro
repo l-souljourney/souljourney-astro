@@ -10,7 +10,11 @@ const {
 	pageRobots,
 	activeNav,
 	headings,
-	hideAside = false
+	hideAside = false,
+	zhOnly = false,
+	rssHref,
+	rssTitle,
+	tocDepths
 } = Astro.props;
 const resolvedPageCover = pageCover || pagecover || cover;
 // 网站配置
@@ -41,7 +45,7 @@ const lang = getLangFromUrl(Astro.url);
 ---
 
 <html lang={lang}>
-	<Head Title={title} Keywords={keywords} Description={description} PageCover={resolvedPageCover} PageType={pageType} PageRobots={pageRobots}>
+	<Head Title={title} Keywords={keywords} Description={description} PageCover={resolvedPageCover} PageType={pageType} PageRobots={pageRobots} zhOnly={zhOnly} rssHref={rssHref} rssTitle={rssTitle}>
 		<!-- 谷歌广告JS加载项 -->
 		{ad_Client && (asideAD_Slot || articleAD_Slot) && <script is:inline async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ad_Client}`} crossorigin="anonymous" />}
 		<!-- 彩旗🎈 - 已禁用 -->
@@ -56,7 +60,7 @@ const lang = getLangFromUrl(Astro.url);
 		<Header activeNav={activeNav} />
 		<main class="main flex flex-col items-center w-full h-max overflow-visible">
 			<section class="main-inner px-[0.88rem] shrink-0 relative flex flex-row-reverse gap-[0.66rem] max-md:flex-col w-full max-w-[var(--site-max-width)] h-max z-[1]" style="padding-top:calc(66px + 0.68rem)">
-				{headings && headings.length > 0 && <TOC headings={headings} />}
+				{headings && headings.length > 0 && <TOC headings={headings} depths={tocDepths} />}
 				<section class="main-inner-content flex-1 pb-[0.88rem] w-full min-w-0 h-max overflow-hidden">
 					<slot />
 				</section>
@@ -64,7 +68,7 @@ const lang = getLangFromUrl(Astro.url);
 			</section>
 			<BackTop />
 		</main>
-		<Footer />
+		<Footer rssHref={rssHref} />
 		<script>
 			import InitFn from "@/scripts/Init";
 			// 全局初始化

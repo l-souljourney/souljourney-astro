@@ -7,6 +7,7 @@
 - frontmatter 与类型入口为 `src/content.config.ts`；发布链路以 [Astro 发布契约](../astro-wxengine-publish-contract-v2.2.md) 为准。
 - 内容 ID 使用 `lang::source_id::slug`。完整中英镜像对及一致分类才能进入公开集合；单语内容允许入库但不公开，冲突不能静默放行。
 - 页面、归档、RSS、搜索等公开消费者复用 `src/utils/publishSet.ts`，不各自定义公开规则；保留现有 `hide` 语义。
+- `/radar` 为中文单语独立公开频道例外：内容位于 `src/content/radar/`，只接受 `soul-radar` S1 公开出版稿（`status: human_reviewed` 且禁止原始 `items[]`），公开集合由独立的 `src/utils/radarPublishSet.ts` 判定。它不进入博客 `publishSet` 双语镜像与待译统计，不生成 `/en/radar`，使用独立 `/radar/rss.xml` 与独立 Pagefind 第二索引 `/radar-pagefind/`（仅详情页 `radar/*/index.html` 带 `data-pagefind-body`）。此例外不弱化 `/blog` 的中英双语硬合同与 `publish-health` 镜像门禁。
 - 历史计划中的 `draft/noindex/excludeFromHome/excludeFromRSS/excludeFromSitemap/legacy_slugs` 并非当前已实现能力，新增支持必须有明确需求，不能在治理切换中补做。
 - 新字段或语义变化核对 Obsidian payload、wxengine frontmatter 生成及 Astro 消费；不能仅凭本地 Markdown 成功证明上游支持。
 - canonical 指向当前语言自身；hreflang 仅指向真实镜像，文章语言切换不能退回错误首页。路由变更检查中英文文章页、Head、Header 及直接消费者。

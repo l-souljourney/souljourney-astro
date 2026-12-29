@@ -5,6 +5,7 @@ import { defineConfig, svgoOptimizer } from 'astro/config';
 import { fileURLToPath } from 'url';
 import icon from 'astro-icon';
 import pagefindArticlesOnly from "./src/integrations/pagefindArticlesOnly.mjs";
+import pagefindRadarOnly from "./src/integrations/pagefindRadarOnly.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // Markdown 配置================
@@ -39,6 +40,7 @@ export default defineConfig({
 	integrations: [
 		icon(),
 		pagefindArticlesOnly(),
+		pagefindRadarOnly(),
 		Compress({ CSS: false, Image: false, Action: { Passed: async () => true } }),
 		sitemap({
 			changefreq: 'weekly', priority: 0.7, lastmod: new Date(),

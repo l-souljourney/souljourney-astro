@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'devalue';
+import { runRadarPublishHealthCheck } from './radar-publish-health.js';
 
 // /blog 下的聚合页段名。它们与正文页同处 blog/ 之下，必须显式排除，
 // 否则 articleRoutes 会把分类/标签/归档页算进去，正文页丢失时门禁不会报警。
@@ -293,6 +294,8 @@ export const runPublishHealthCheck = ({ cwd = process.cwd(), env = process.env }
 };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+	let failed = false;
+
 	try {
 		const { metrics, thresholds, failures } = runPublishHealthCheck();
 		console.log('[publish-health] metrics', JSON.stringify(metrics));
@@ -302,12 +305,33 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 			for (const failure of failures) {
 				console.error(`[publish-health] FAIL: ${failure}`);
 			}
-			process.exit(1);
+			failed = true;
+		} else {
+			console.log('[publish-health] PASS');
 		}
-
-		console.log('[publish-health] PASS');
 	} catch (error) {
 		console.error('[publish-health] ERROR:', error instanceof Error ? error.message : String(error));
+		failed = true;
+	}
+
+	try {
+		const { metrics, failures } = runRadarPublishHealthCheck();
+		console.log('[radar-publish-health] metrics', JSON.stringify(metrics));
+
+		if (failures.length > 0) {
+			for (const failure of failures) {
+				console.error(`[radar-publish-health] FAIL: ${failure}`);
+			}
+			failed = true;
+		} else {
+			console.log('[radar-publish-health] PASS');
+		}
+	} catch (error) {
+		console.error('[radar-publish-health] ERROR:', error instanceof Error ? error.message : String(error));
+		failed = true;
+	}
+
+	if (failed) {
 		process.exit(1);
 	}
 }
