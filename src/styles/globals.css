@@ -28,7 +28,7 @@ ol[role="list"] {
 /* ===== Dark Mode Overrides (Moved from Base.less) ===== */
 @layer base {
     html.dark body::before {
-        background: #1a1a1a url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='8' height='8' fill='none' stroke='rgb(255 255 255 / 0.03)'%3e%3cpath d='M0 .5H31.5V32'/%3e%3c/svg%3e") !important;
+        background: #1a1a1a url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24' fill='none' stroke='rgb(255 255 255 / 0.025)'%3e%3cpath d='M0 .5H23.5V24'/%3e%3c/svg%3e") !important;
     }
 
     html.dark img:not(.no-dark-filter) {
@@ -91,7 +91,7 @@ ol[role="list"] {
         top: 0;
         width: 100vw;
         height: 100vh;
-        background: #fff url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='8' height='8' fill='none' stroke='rgb(0 0 0 / 0.1)'%3e%3cpath d='M0 .5H31.5V32'/%3e%3c/svg%3e");
+        background: #fff url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='24' height='24' fill='none' stroke='rgb(0 0 0 / 0.035)'%3e%3cpath d='M0 .5H23.5V24'/%3e%3c/svg%3e");
         z-index: -1;
     }
 

@@ -12,8 +12,6 @@ import initWebSiteTime from "@/scripts/Footer";
 import initMobileSidebar from "@/scripts/MobileSidebar";
 // Google 广告
 import GoogleAdInit from "@/scripts/GoogleAd";
-// SmoothScroll 滚动优化
-import SmoothScroll from "@/scripts/Smoothscroll";
 
 // ============================================================
 
@@ -40,8 +38,6 @@ const indexInit = async (isReady: boolean = true) => {
     initMobileSidebar();
     // Google 广告
     GoogleAdInit();
-    // SmoothScroll
-    SmoothScroll();
   } catch (error) {
     console.error("初始化过程中发生错误:", error);
   }
