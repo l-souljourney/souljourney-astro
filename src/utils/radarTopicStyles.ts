@@ -35,7 +35,9 @@ const RADAR_TOPIC_FALLBACK_PALETTE =
   'bg-zinc-50 text-zinc-700 border-zinc-200 dark:bg-zinc-800/60 dark:text-zinc-300 dark:border-zinc-700';
 
 const getPalette = (topic: string): string =>
-  RADAR_TOPIC_PALETTE[topic as RadarStandardTopic] ?? RADAR_TOPIC_FALLBACK_PALETTE;
+  Object.hasOwn(RADAR_TOPIC_PALETTE, topic)
+    ? RADAR_TOPIC_PALETTE[topic as RadarStandardTopic]
+    : RADAR_TOPIC_FALLBACK_PALETTE;
 
 const BADGE_SHAPE =
   'inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium leading-5';

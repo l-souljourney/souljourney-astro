@@ -233,6 +233,7 @@ const windowEndDay = data.window.end.slice(0, 10);
 
 	const enhanceRadarTopicTags = () => {
 		document.querySelectorAll<HTMLElement>('.radar-prose code').forEach((codeEl) => {
+			if (codeEl.closest('pre')) return;
 			const text = codeEl.textContent ?? '';
 			if (!text.startsWith('#')) return;
 			const topic = text.slice(1);
