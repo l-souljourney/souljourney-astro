@@ -7,6 +7,9 @@ import {
 	getRadarPackTypeLabel,
 	getRadarTimeBasisLabel,
 } from '@/utils/radarPublishSet';
+import {
+	getRadarTopicBadgeClass,
+} from '@/utils/radarTopicStyles';
 
 export async function getStaticPaths() {
 	const allEntries = await getCollection('radar');
@@ -23,6 +26,8 @@ const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const { Content, headings } = await render(entry);
 const { data } = entry;
+const windowStartDay = data.window.start.slice(0, 10);
+const windowEndDay = data.window.end.slice(0, 10);
 ---
 
 <Layout
@@ -55,68 +60,81 @@ const { data } = entry;
 
 		<article class="w-full bg-white dark:bg-[#252525] rounded-2xl shadow-sm overflow-hidden">
 			<div data-pagefind-body>
-				<header class="p-8 pb-4 flex flex-col gap-4">
-					<h1 class="text-2xl md:text-3xl font-bold text-foreground">{data.title}</h1>
+				<header class="px-5 pt-6 pb-4 md:px-8 md:pt-8 flex flex-col gap-4">
+					<h1 class="text-2xl md:text-3xl font-bold leading-snug text-foreground">{data.title}</h1>
 					<p class="text-sm md:text-base leading-[1.8] text-muted-foreground">{data.summary}</p>
 
-					<dl data-pagefind-ignore class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-border p-4 text-sm">
-						<div class="flex flex-wrap items-center gap-2">
-							<dt class="text-muted-foreground">类型</dt>
-							<dd class="font-medium text-foreground">{getRadarPackTypeLabel(data.pack_type)}</dd>
+					<div
+						data-pagefind-ignore
+						class="rounded-xl border border-border/70 bg-zinc-50/70 dark:bg-zinc-800/25 px-3.5 py-3 flex flex-col gap-2.5"
+					>
+						<div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs md:text-sm text-muted-foreground">
+							<span class="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+								{getRadarPackTypeLabel(data.pack_type)}
+							</span>
+							<span>
+								发布于 <time datetime={data.published_date} class="font-medium text-foreground">{data.published_date}</time>
+							</span>
+							<span aria-hidden="true" class="text-muted-foreground/40">·</span>
+							<span>
+								观测周期 <span class="font-medium text-foreground">{windowStartDay} 至 {windowEndDay}</span>
+							</span>
+							<span aria-hidden="true" class="text-muted-foreground/40">·</span>
+							<span class="text-foreground/90">
+								收录 {data.item_counts.event_groups} 条信号 · {data.item_counts.projects} 个开源项目 · {data.item_counts.products} 款产品拆解
+							</span>
+							{data.updated_date && (
+								<>
+									<span aria-hidden="true" class="text-muted-foreground/40">·</span>
+									<span>
+										修订于 <time datetime={data.updated_date} class="font-medium text-foreground">{data.updated_date}</time>
+									</span>
+								</>
+							)}
 						</div>
-						<div class="flex flex-wrap items-center gap-2">
-							<dt class="text-muted-foreground">发布日期</dt>
-							<dd class="font-medium text-foreground">
-								<time datetime={data.published_date}>{data.published_date}</time>
-							</dd>
-						</div>
-						{data.updated_date && (
-							<div class="flex flex-wrap items-center gap-2">
-								<dt class="text-muted-foreground">修订日期</dt>
-								<dd class="font-medium text-foreground">
-									<time datetime={data.updated_date}>{data.updated_date}</time>
-								</dd>
+
+						{data.topics.length > 0 && (
+							<div class="flex flex-wrap gap-1.5">
+								{data.topics.map((topic) => (
+									<span class={getRadarTopicBadgeClass(topic)}>{topic}</span>
+								))}
 							</div>
 						)}
-						<div class="flex flex-wrap items-center gap-2">
-							<dt class="text-muted-foreground">观测窗口</dt>
-							<dd class="font-medium text-foreground">
-								{data.window.start} → {data.window.end}（{getRadarTimeBasisLabel(data.window.time_basis)} / {data.window.time_basis}）
-							</dd>
-						</div>
-						<div class="flex flex-wrap items-center gap-2">
-							<dt class="text-muted-foreground">主题</dt>
-							<dd class="flex flex-wrap gap-1.5">
-								{data.topics.length > 0 ? data.topics.map((topic) => (
-									<span class="inline-flex items-center rounded-md border border-border px-2 py-0.5 text-xs text-foreground">
-										{topic}
-									</span>
-								)) : <span class="text-muted-foreground">无</span>}
-							</dd>
-						</div>
-						<div class="flex flex-wrap items-center gap-2">
-							<dt class="text-muted-foreground">条目统计</dt>
-							<dd class="font-medium text-foreground">
-								事件组 {data.item_counts.event_groups} · 项目 {data.item_counts.projects} · 产品 {data.item_counts.products}
-							</dd>
-						</div>
-						<div class="flex flex-wrap items-center gap-2">
-							<dt class="text-muted-foreground">Interest Profile 版本</dt>
-							<dd class="font-medium text-foreground">
-								{data.profile_versions.length > 0 ? data.profile_versions.join('、') : '无'}
-							</dd>
-						</div>
-						<div class="flex flex-wrap items-center gap-2">
-							<dt class="text-muted-foreground">Discovery Profile 版本</dt>
-							<dd class="font-medium text-foreground">
-								{data.discovery_profile_versions.length > 0 ? data.discovery_profile_versions.join('、') : '无'}
-							</dd>
-						</div>
-						<div class="flex flex-wrap items-center gap-2 sm:col-span-2">
-							<dt class="text-muted-foreground">研究包标识</dt>
-							<dd class="font-mono text-xs text-foreground">{data.pack_id}</dd>
-						</div>
-					</dl>
+
+						<details class="border-t border-border/50 pt-2 text-xs text-muted-foreground">
+							<summary class="w-fit cursor-pointer select-none text-xs text-muted-foreground transition-colors hover:text-foreground">
+								查看溯源信息
+							</summary>
+							<dl class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
+								<div class="flex flex-wrap items-center gap-1.5 sm:col-span-2">
+									<dt>精确观测窗口（UTC）</dt>
+									<dd class="font-mono text-foreground/90">
+										{data.window.start} → {data.window.end}
+									</dd>
+									<span class="text-muted-foreground/60">｜</span>
+									<dd>
+										{getRadarTimeBasisLabel(data.window.time_basis)}（{data.window.time_basis}）
+									</dd>
+								</div>
+								<div class="flex flex-wrap items-center gap-1.5">
+									<dt>Interest Profile 版本</dt>
+									<dd class="text-foreground/90">
+										{data.profile_versions.length > 0 ? data.profile_versions.join('、') : '无'}
+									</dd>
+								</div>
+								<div class="flex flex-wrap items-center gap-1.5">
+									<dt>Discovery Profile 版本</dt>
+									<dd class="text-foreground/90">
+										{data.discovery_profile_versions.length > 0 ? data.discovery_profile_versions.join('、') : '无'}
+									</dd>
+								</div>
+								<div class="flex flex-wrap items-center gap-1.5 sm:col-span-2">
+									<dt>研究包标识</dt>
+									<dd class="font-mono break-all text-foreground/90">{data.pack_id}</dd>
+								</div>
+							</dl>
+						</details>
+					</div>
 
 					{data.revision_note && (
 						<aside class="rounded-xl border border-amber-400/60 bg-amber-50 dark:bg-amber-950/30 p-4 text-sm" role="note">
@@ -127,7 +145,7 @@ const { data } = entry;
 				</header>
 
 				<section
-					class="prose lg:prose-xl prose-zinc dark:prose-invert max-w-none px-8 pb-8"
+					class="radar-prose prose prose-zinc dark:prose-invert max-w-none px-5 md:px-8 pb-8 text-base leading-[1.8]"
 				>
 					<Content />
 				</section>
@@ -135,7 +153,7 @@ const { data } = entry;
 
 			<footer
 				data-pagefind-ignore
-				class="px-8 py-5 border-t border-border flex flex-wrap items-center gap-4 text-sm"
+				class="px-5 py-5 md:px-8 border-t border-border flex flex-wrap items-center gap-4 text-sm"
 			>
 				<a
 					href="/radar"
@@ -153,3 +171,76 @@ const { data } = entry;
 		</article>
 	</section>
 </Layout>
+
+<style is:global>
+	.radar-prose {
+		font-size: 1rem;
+		line-height: 1.8;
+	}
+
+	.radar-prose blockquote {
+		font-style: normal;
+		font-weight: 400;
+		font-size: 0.94rem;
+		line-height: 1.7;
+		quotes: none;
+		margin: 0.9rem 0;
+		padding: 0.65rem 1rem;
+		border-left: 3px solid rgb(245 158 11 / 0.7);
+		border-radius: 0.5rem;
+		background-color: rgb(250 250 250 / 0.9);
+		color: hsl(var(--foreground) / 0.92);
+	}
+
+	.dark .radar-prose blockquote {
+		border-left-color: rgb(251 191 36 / 0.65);
+		background-color: rgb(39 39 42 / 0.5);
+	}
+
+	.radar-prose blockquote p {
+		margin-top: 0;
+		margin-bottom: 0;
+	}
+
+	.radar-prose blockquote p:first-of-type::before,
+	.radar-prose blockquote p:last-of-type::after {
+		content: none;
+	}
+
+	.radar-prose code.radar-inline-topic {
+		font-family: inherit;
+		font-weight: 500;
+		font-size: 0.75rem;
+		letter-spacing: 0;
+		text-decoration: none;
+		vertical-align: baseline;
+		margin-inline: 0.1rem;
+	}
+
+	.radar-prose code.radar-inline-topic::before,
+	.radar-prose code.radar-inline-topic::after {
+		content: none !important;
+	}
+</style>
+
+<script>
+	import {
+		RADAR_STANDARD_TOPICS,
+		getRadarInlineTopicClass,
+	} from '@/utils/radarTopicStyles';
+
+	const topicSet: ReadonlySet<string> = new Set(RADAR_STANDARD_TOPICS);
+
+	const enhanceRadarTopicTags = () => {
+		document.querySelectorAll<HTMLElement>('.radar-prose code').forEach((codeEl) => {
+			const text = codeEl.textContent ?? '';
+			if (!text.startsWith('#')) return;
+			const topic = text.slice(1);
+			if (!topicSet.has(topic)) return;
+			codeEl.className = getRadarInlineTopicClass(topic);
+		});
+	};
+
+	enhanceRadarTopicTags();
+	document.addEventListener('astro:page-load', enhanceRadarTopicTags);
+</script>
