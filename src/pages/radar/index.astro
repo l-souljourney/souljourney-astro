@@ -8,6 +8,10 @@ import {
 	getRadarTopics,
 	RADAR_PACK_TYPE_LABELS,
 } from '@/utils/radarPublishSet';
+import {
+	getRadarTopicBadgeClass,
+	getRadarTopicFilterClass,
+} from '@/utils/radarTopicStyles';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -30,161 +34,161 @@ const topics = getRadarTopics(entries);
 	rssTitle={t('radar.rss')}
 	activeNav="radar"
 >
-	<section class="w-full h-max pb-[4rem] flex flex-col gap-[1.28rem]">
-		<header class="w-full p-6 md:p-8 rounded-2xl bg-white dark:bg-[#252525] shadow-sm flex flex-col gap-3">
-			<h1 class="text-2xl md:text-3xl font-bold text-foreground">{t('radar.title')}</h1>
-			<p class="text-sm md:text-base leading-[1.8] text-muted-foreground max-w-[52rem]">
-				{t('radar.description')}
-			</p>
-			<div class="flex flex-wrap items-center gap-3 text-sm">
-				<a
-					href="/radar/rss.xml"
-					class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-foreground font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
-				>
-					{t('radar.rssSubscribe')}
-				</a>
-				<span class="text-muted-foreground">{entries.length} 条公开条目</span>
+	<section class="w-full h-max pb-[4rem] flex flex-col gap-4">
+		<header class="radar-toolbar w-full rounded-2xl border border-border/60 bg-white dark:bg-[#252525] px-4 py-3.5 md:px-5 shadow-sm flex flex-col gap-2.5">
+			<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+				<div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 min-w-0">
+					<h1 class="text-xl md:text-2xl font-bold text-foreground">{t('radar.title')}</h1>
+					<p class="text-xs md:text-sm text-muted-foreground">人工审核的公开情报精选与周报</p>
+					<span class="text-xs font-medium text-muted-foreground" data-radar-filter-count>
+						{entries.length} 期
+					</span>
+				</div>
+
+				<div class="flex w-full sm:w-auto items-center gap-2 sm:ml-auto" data-pagefind-ignore>
+					{hasEntries && (
+						<div
+							class="radar-search-input min-w-0 flex-1 sm:flex-none sm:w-60 md:w-72"
+							data-radar-search-input
+						>
+							<pagefind-input
+								instance="radar"
+								debounce="200"
+								placeholder={t('radar.searchPlaceholder')}
+							></pagefind-input>
+						</div>
+					)}
+					<a
+						href="/radar/rss.xml"
+						aria-label={t('radar.rssSubscribe')}
+						title={t('radar.rssSubscribe')}
+						class="shrink-0 inline-flex h-8 items-center rounded-lg border border-border px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+					>
+						RSS
+					</a>
+				</div>
 			</div>
-		</header>
 
-		{hasEntries ? (
-			<>
-				<section
-					class="w-full p-5 md:p-6 rounded-2xl bg-white dark:bg-[#252525] shadow-sm flex flex-col gap-4"
-					aria-label="雷达搜索"
-					data-pagefind-ignore
-				>
-					<h2 class="text-base font-semibold text-foreground">搜索雷达</h2>
+			{hasEntries && (
+				<>
 					<pagefind-config instance="radar" bundle-path="/radar-pagefind/"></pagefind-config>
-					<pagefind-input
-						instance="radar"
-						placeholder={t('radar.searchPlaceholder')}
-					></pagefind-input>
-					<pagefind-summary
-						instance="radar"
-						default-message={t('radar.searchDefault')}
-					></pagefind-summary>
-					<pagefind-results instance="radar" max-results="20"></pagefind-results>
-				</section>
-
-				<section
-					class="w-full p-5 md:p-6 rounded-2xl bg-white dark:bg-[#252525] shadow-sm flex flex-col gap-4"
-					data-radar-filter-root
-				>
-					<div class="flex flex-col gap-3">
-						<div class="flex flex-wrap items-center gap-2">
-							<span class="text-sm font-semibold text-foreground">{t('radar.filter.types')}</span>
+					<div
+						class="flex flex-wrap items-center gap-x-1.5 gap-y-1.5"
+						data-radar-filter-root
+						data-pagefind-ignore
+					>
+						<button
+							type="button"
+							data-filter-pack-type="all"
+							aria-pressed="true"
+							class="inline-flex items-center rounded-full border border-border px-2.5 py-1 text-xs font-medium leading-4 text-foreground transition-colors hover:bg-accent aria-pressed:bg-zinc-900 aria-pressed:text-white aria-pressed:border-zinc-900 dark:aria-pressed:bg-white dark:aria-pressed:text-zinc-900 dark:aria-pressed:border-white"
+						>
+							{t('radar.filter.all')}
+						</button>
+						{availablePackTypes.map((packType) => (
 							<button
 								type="button"
-								data-filter-pack-type="all"
-								aria-pressed="true"
-								class="px-3 py-1.5 text-sm rounded-lg border border-border transition-colors hover:bg-accent aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+								data-filter-pack-type={packType}
+								aria-pressed="false"
+								class="inline-flex items-center rounded-full border border-border px-2.5 py-1 text-xs font-medium leading-4 text-foreground transition-colors hover:bg-accent aria-pressed:bg-zinc-900 aria-pressed:text-white aria-pressed:border-zinc-900 dark:aria-pressed:bg-white dark:aria-pressed:text-zinc-900 dark:aria-pressed:border-white"
 							>
-								{t('radar.filter.all')}
+								{getRadarPackTypeLabel(packType)}
 							</button>
-							{availablePackTypes.map((packType) => (
-								<button
-									type="button"
-									data-filter-pack-type={packType}
-									aria-pressed="false"
-									class="px-3 py-1.5 text-sm rounded-lg border border-border transition-colors hover:bg-accent aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-								>
-									{getRadarPackTypeLabel(packType)}
-								</button>
-							))}
-						</div>
+						))}
 
 						{topics.length > 0 && (
-							<div class="flex flex-wrap items-center gap-2">
-								<span class="text-sm font-semibold text-foreground">{t('radar.filter.topics')}</span>
-								{topics.map((topic) => (
-									<button
-										type="button"
-										data-filter-topic={topic}
-										aria-pressed="false"
-										class="px-3 py-1.5 text-sm rounded-lg border border-border transition-colors hover:bg-accent aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-									>
-										{topic}
-									</button>
-								))}
-							</div>
+							<span class="px-1 text-xs text-muted-foreground/50 select-none" aria-hidden="true">｜</span>
 						)}
-					</div>
+						{topics.map((topic) => (
+							<button
+								type="button"
+								data-filter-topic={topic}
+								aria-pressed="false"
+								class={getRadarTopicFilterClass(topic)}
+							>
+								{topic}
+							</button>
+						))}
 
-					<div class="flex flex-wrap items-center justify-between gap-3 text-sm">
-						<span class="text-muted-foreground" data-radar-filter-count>
-							{entries.length} 条公开条目
-						</span>
 						<button
 							type="button"
 							data-radar-filter-reset
-							class="px-3 py-1.5 rounded-lg border border-border text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+							class="hidden ml-auto rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
 						>
 							{t('radar.filter.reset')}
 						</button>
+						<p class="hidden w-full text-xs text-muted-foreground" data-radar-filter-empty>
+							没有匹配当前筛选条件的公开条目。
+						</p>
 					</div>
-					<p class="hidden text-sm text-muted-foreground" data-radar-filter-empty>
-						没有匹配当前筛选条件的公开条目。
-					</p>
-				</section>
 
-				<section class="grid w-full gap-[1.288rem] grid-cols-1 min-[880px]:grid-cols-2">
-					{entries.map((entry) => (
-						<article
-							class="flex flex-col gap-4 p-5 md:p-6 rounded-2xl border border-border bg-card text-card-foreground shadow-sm transition-all duration-200 hover:border-primary/20 hover:shadow-md"
-							data-radar-card
-							data-pack-type={entry.data.pack_type}
-							data-topics={entry.data.topics.join('|')}
-						>
-							<header class="flex flex-col gap-2">
-								<div class="flex flex-wrap items-center gap-2 text-xs">
-									<span class="inline-flex items-center rounded-md bg-accent px-2 py-1 font-semibold text-accent-foreground">
-										{getRadarPackTypeLabel(entry.data.pack_type)}
-									</span>
+					<div
+						class="radar-search-results hidden w-full max-h-[26rem] overflow-y-auto border-t border-border/60 pt-2"
+						data-radar-search-results
+						data-pagefind-ignore
+					>
+						<pagefind-summary instance="radar"></pagefind-summary>
+						<pagefind-results instance="radar" max-results="20"></pagefind-results>
+					</div>
+				</>
+			)}
+		</header>
+
+		{hasEntries ? (
+			<section class="grid w-full gap-4 grid-cols-1 min-[880px]:grid-cols-2">
+				{entries.map((entry) => (
+					<article
+						class="flex flex-col gap-3.5 p-5 md:p-6 rounded-2xl border border-border bg-card text-card-foreground shadow-sm transition-all duration-200 hover:border-primary/20 hover:shadow-md"
+						data-radar-card
+						data-pack-type={entry.data.pack_type}
+						data-topics={entry.data.topics.join('|')}
+					>
+						<header class="flex flex-col gap-2">
+							<div class="flex flex-wrap items-center gap-2 text-xs">
+								<span class="inline-flex items-center rounded-md bg-accent px-2 py-1 font-semibold text-accent-foreground">
+									{getRadarPackTypeLabel(entry.data.pack_type)}
+								</span>
+								<span class="text-muted-foreground">
+									发布 <time datetime={entry.data.published_date}>{entry.data.published_date}</time>
+								</span>
+								{entry.data.updated_date && (
 									<span class="text-muted-foreground">
-										发布 <time datetime={entry.data.published_date}>{entry.data.published_date}</time>
+										修订 <time datetime={entry.data.updated_date}>{entry.data.updated_date}</time>
 									</span>
-									{entry.data.updated_date && (
-										<span class="text-muted-foreground">
-											修订 <time datetime={entry.data.updated_date}>{entry.data.updated_date}</time>
-										</span>
-									)}
-								</div>
-								<h2 class="text-[1.06rem] font-semibold leading-[1.5]">
-									<a
-										href={`/radar/${entry.data.slug}`}
-										class="text-foreground transition-colors duration-180 hover:text-primary"
-									>
-										{entry.data.title}
-									</a>
-								</h2>
-							</header>
+								)}
+							</div>
+							<h2 class="text-[1.06rem] font-semibold leading-[1.5]">
+								<a
+									href={`/radar/${entry.data.slug}`}
+									class="text-foreground transition-colors duration-180 hover:text-primary"
+								>
+									{entry.data.title}
+								</a>
+							</h2>
+						</header>
 
-							<p class="text-sm leading-[1.8] text-muted-foreground line-clamp-3">
-								{entry.data.summary}
-							</p>
+						<p class="text-sm leading-[1.8] text-muted-foreground line-clamp-3">
+							{entry.data.summary}
+						</p>
 
-							{entry.data.topics.length > 0 && (
-								<div class="flex flex-wrap gap-2">
-									{entry.data.topics.map((topic) => (
-										<span
-											class="inline-flex items-center rounded-md border border-border px-2 py-1 text-xs text-muted-foreground"
-										>
-											{topic}
-										</span>
-									))}
-								</div>
-							)}
+						{entry.data.topics.length > 0 && (
+							<div class="flex flex-wrap gap-1.5">
+								{entry.data.topics.map((topic) => (
+									<span class={getRadarTopicBadgeClass(topic)}>
+										{topic}
+									</span>
+								))}
+							</div>
+						)}
 
-							<footer class="mt-auto pt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-								<span>事件组 {entry.data.item_counts.event_groups}</span>
-								<span>项目 {entry.data.item_counts.projects}</span>
-								<span>产品 {entry.data.item_counts.products}</span>
-							</footer>
-						</article>
-					))}
-				</section>
-			</>
+						<footer class="mt-auto pt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+							<span>事件组 {entry.data.item_counts.event_groups}</span>
+							<span>项目 {entry.data.item_counts.projects}</span>
+							<span>产品 {entry.data.item_counts.products}</span>
+						</footer>
+					</article>
+				))}
+			</section>
 		) : (
 			<section class="w-full p-8 md:p-12 rounded-2xl bg-white dark:bg-[#252525] shadow-sm text-center flex flex-col items-center gap-3">
 				<h2 class="text-lg font-semibold text-foreground">{t('radar.empty.title')}</h2>
@@ -193,6 +197,14 @@ const topics = getRadarTopics(entries);
 		)}
 	</section>
 </Layout>
+
+<style>
+	.radar-toolbar {
+		--pf-input-height: 2rem;
+		--pf-input-font-size: 0.8125rem;
+		--pf-border-radius: 0.5rem;
+	}
+</style>
 
 <script>
 	const updateRadarFilters = (root: HTMLElement) => {
@@ -205,9 +217,11 @@ const topics = getRadarTopics(entries);
 		)
 			.map((button) => button.dataset.filterTopic ?? '')
 			.filter(Boolean);
+		const hasActiveFilter = selectedPackType !== 'all' || selectedTopics.length > 0;
 
 		let visibleCount = 0;
-		document.querySelectorAll<HTMLElement>('[data-radar-card]').forEach((card) => {
+		const cards = document.querySelectorAll<HTMLElement>('[data-radar-card]');
+		cards.forEach((card) => {
 			const packType = card.dataset.packType ?? '';
 			const cardTopics = (card.dataset.topics ?? '').split('|').filter(Boolean);
 			const matchesType = selectedPackType === 'all' || packType === selectedPackType;
@@ -219,11 +233,17 @@ const topics = getRadarTopics(entries);
 			if (visible) visibleCount += 1;
 		});
 
-		const countEl = root.querySelector<HTMLElement>('[data-radar-filter-count]');
+		const countEl = document.querySelector<HTMLElement>('[data-radar-filter-count]');
 		if (countEl) {
-			countEl.textContent = `${visibleCount} 条公开条目`;
+			countEl.textContent = hasActiveFilter
+				? `${visibleCount}/${cards.length} 期`
+				: `${cards.length} 期`;
 		}
-		const emptyEl = document.querySelector<HTMLElement>('[data-radar-filter-empty]');
+		const resetEl = root.querySelector<HTMLElement>('[data-radar-filter-reset]');
+		if (resetEl) {
+			resetEl.classList.toggle('hidden', !hasActiveFilter);
+		}
+		const emptyEl = root.querySelector<HTMLElement>('[data-radar-filter-empty]');
 		if (emptyEl) {
 			emptyEl.classList.toggle('hidden', visibleCount > 0);
 		}
@@ -272,8 +292,41 @@ const topics = getRadarTopics(entries);
 		updateRadarFilters(root);
 	};
 
+	const bindRadarSearchResults = () => {
+		const inputRoot = document.querySelector<HTMLElement>('[data-radar-search-input]');
+		const resultsRoot = document.querySelector<HTMLElement>('[data-radar-search-results]');
+		if (!inputRoot || !resultsRoot) return;
+
+		const syncVisibility = (event?: Event) => {
+			const eventTarget = event?.target as HTMLInputElement | null;
+			const inputEl =
+				eventTarget && typeof eventTarget.value === 'string'
+					? eventTarget
+					: inputRoot.querySelector('input');
+			const hasQuery = Boolean(inputEl?.value.trim());
+			resultsRoot.classList.toggle('hidden', !hasQuery);
+		};
+
+		if (inputRoot.getAttribute('data-radar-search-bound') !== 'true') {
+			inputRoot.setAttribute('data-radar-search-bound', 'true');
+			inputRoot.addEventListener('input', syncVisibility);
+			inputRoot.addEventListener('keyup', (event) => {
+				if ((event as KeyboardEvent).key === 'Escape') {
+					window.setTimeout(() => syncVisibility(), 0);
+				}
+			});
+			inputRoot.addEventListener('click', (event) => {
+				if ((event.target as Element | null)?.closest('.pf-input-clear')) {
+					window.setTimeout(() => syncVisibility(), 0);
+				}
+			});
+		}
+		syncVisibility();
+	};
+
 	const startRadarPage = () => {
 		bindRadarFilters();
+		bindRadarSearchResults();
 	};
 
 	startRadarPage();
